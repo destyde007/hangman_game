@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Виселица</title>
+<title>Hangman / Виселица</title>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -28,218 +28,238 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 20px;
+    padding: 16px;
     background-image: radial-gradient(ellipse at 20% 20%, #3b1f6a33 0%, transparent 60%),
                       radial-gradient(ellipse at 80% 80%, #ff6b9d22 0%, transparent 60%);
   }
 
   h1 {
     font-family: 'Dela Gothic One', sans-serif;
-    font-size: clamp(2rem, 8vw, 3.5rem);
+    font-size: clamp(1.8rem, 7vw, 3rem);
     background: linear-gradient(135deg, var(--accent), var(--accent2));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
     text-align: center;
-    margin-bottom: 8px;
+    margin-bottom: 4px;
     letter-spacing: 2px;
   }
 
   .subtitle {
     color: var(--muted);
-    font-size: 0.9rem;
-    margin-bottom: 30px;
+    font-size: 0.85rem;
+    margin-bottom: 18px;
     text-align: center;
   }
 
-  /* ── SCREENS ── */
-  .screen { width: 100%; max-width: 480px; display: none; flex-direction: column; align-items: center; gap: 20px; }
+  .screen { width: 100%; max-width: 480px; display: none; flex-direction: column; align-items: center; gap: 14px; }
   .screen.active { display: flex; }
 
-  /* ── INPUT SCREEN ── */
-  .input-box {
-    background: var(--card);
-    border-radius: 24px;
-    padding: 30px;
-    width: 100%;
-    border: 1px solid #ffffff18;
-    box-shadow: 0 8px 32px #00000055;
-  }
-
-  .input-box label {
+  /* ── LANGUAGE PICKER ── */
+  .lang-label {
     display: block;
-    font-size: 0.85rem;
+    font-size: 0.75rem;
     font-weight: 700;
     color: var(--accent2);
     text-transform: uppercase;
     letter-spacing: 1.5px;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
+  .lang-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+  .lang-btn {
+    padding: 12px 8px;
+    border-radius: 14px;
+    border: 2px solid #ffffff22;
+    background: #ffffff08;
+    color: var(--muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .lang-btn:hover { border-color: var(--accent2); color: var(--text); background: #ffffff12; }
+  .lang-btn.selected {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, #ff6b9d22, #c084fc22);
+    color: var(--text);
+    box-shadow: 0 0 12px #ff6b9d44;
+  }
+  .lang-flag { font-size: 1.3rem; }
 
+  /* ── INPUT BOX ── */
+  .input-box {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 22px;
+    width: 100%;
+    border: 1px solid #ffffff18;
+    box-shadow: 0 8px 32px #00000055;
+  }
+  .input-box label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--accent2);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+  }
   .input-box input {
     width: 100%;
     background: #ffffff0d;
     border: 2px solid #ffffff22;
-    border-radius: 14px;
-    padding: 14px 18px;
-    font-size: 1.4rem;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 1.3rem;
     color: var(--text);
     font-family: 'Dela Gothic One', sans-serif;
-    letter-spacing: 6px;
+    letter-spacing: 5px;
     outline: none;
     transition: border-color 0.2s;
     caret-color: var(--accent);
   }
-
   .input-box input:focus { border-color: var(--accent); }
-
-  .hint-box {
-    margin-top: 16px;
-  }
-
+  .hint-box { margin-top: 14px; }
   .hint-box input {
     font-family: 'Nunito', sans-serif;
     letter-spacing: 1px;
-    font-size: 1rem;
+    font-size: 0.95rem;
   }
 
+  /* ── EYE TOGGLE ── */
+  .input-row { display: flex; gap: 8px; align-items: center; }
+  .input-row input { flex: 1; }
+  .eye-btn {
+    flex: 0 0 auto;
+    width: 46px;
+    height: 50px;
+    border-radius: 12px;
+    border: 2px solid #ffffff22;
+    background: #ffffff0d;
+    color: var(--muted);
+    font-size: 1.3rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.2s;
+  }
+  .eye-btn:active { border-color: var(--accent); }
+
+  /* ── BUTTONS ── */
   .btn {
     width: 100%;
-    padding: 16px;
+    padding: 14px;
     border-radius: 50px;
     border: none;
     font-family: 'Dela Gothic One', sans-serif;
-    font-size: 1.1rem;
+    font-size: 1rem;
     cursor: pointer;
     transition: transform 0.15s, box-shadow 0.15s;
     letter-spacing: 1px;
   }
-
   .btn:active { transform: scale(0.97); }
-
   .btn-primary {
     background: linear-gradient(135deg, var(--accent), var(--accent2));
     color: white;
     box-shadow: 0 4px 20px #ff6b9d55;
   }
-
   .btn-primary:hover { box-shadow: 0 6px 28px #ff6b9d88; }
 
-  .btn-secondary {
-    background: transparent;
-    color: var(--muted);
-    border: 2px solid #ffffff22;
-    font-family: 'Nunito', sans-serif;
-    font-weight: 700;
-  }
-
-  /* ── HANDOFF SCREEN ── */
+  /* ── HANDOFF ── */
   .handoff {
     background: var(--card);
-    border-radius: 24px;
-    padding: 40px 30px;
+    border-radius: 20px;
+    padding: 34px 22px;
     width: 100%;
     text-align: center;
     border: 1px solid #ffffff18;
   }
-
-  .handoff .emoji { font-size: 4rem; margin-bottom: 16px; }
-  .handoff h2 { font-family: 'Dela Gothic One', sans-serif; font-size: 1.8rem; margin-bottom: 10px; color: var(--yellow); }
-  .handoff p { color: var(--muted); margin-bottom: 24px; line-height: 1.6; }
+  .handoff .emoji { font-size: 3.5rem; margin-bottom: 12px; }
+  .handoff h2 { font-family: 'Dela Gothic One', sans-serif; font-size: 1.6rem; margin-bottom: 8px; color: var(--yellow); }
+  .handoff p { color: var(--muted); margin-bottom: 20px; line-height: 1.6; }
 
   /* ── GAME SCREEN ── */
+  .game-top {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    align-items: flex-start;
+  }
   .gallows-wrap {
     background: var(--card);
-    border-radius: 24px;
-    padding: 20px;
-    width: 100%;
+    border-radius: 16px;
+    padding: 12px;
     border: 1px solid #ffffff18;
-    display: flex;
-    justify-content: center;
+    flex: 0 0 auto;
   }
+  .game-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    justify-content: center;
+    padding-top: 4px;
+  }
+  .lang-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #ffffff0d;
+    border: 1px solid #ffffff18;
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--accent2);
+    width: fit-content;
+  }
+  .mistakes-info { color: var(--muted); font-size: 0.82rem; }
+  .mistakes-info span { color: var(--red); font-weight: 700; }
 
   canvas { display: block; }
 
   .word-display {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 5px;
     justify-content: center;
-    padding: 10px 0;
+    padding: 4px 0;
   }
-
   .letter-slot {
-    width: 36px;
-    height: 46px;
+    width: 30px;
+    height: 40px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: flex-end;
-    gap: 6px;
+    gap: 4px;
   }
-
   .letter-slot .char {
     font-family: 'Dela Gothic One', sans-serif;
-    font-size: 1.5rem;
+    font-size: 1.2rem;
     color: var(--text);
-    height: 32px;
+    height: 26px;
     display: flex;
     align-items: center;
-    transition: transform 0.3s;
   }
-
   .letter-slot .char.revealed { animation: pop 0.3s ease; }
   @keyframes pop { 0%{transform:scale(0)} 60%{transform:scale(1.3)} 100%{transform:scale(1)} }
-
-  .letter-slot .line {
-    width: 100%;
-    height: 3px;
-    border-radius: 3px;
-    background: var(--accent2);
-  }
-
-  /* space between words */
-  .letter-slot.space { width: 14px; }
+  .letter-slot .line { width: 100%; height: 3px; border-radius: 3px; background: var(--accent2); }
+  .letter-slot.space { width: 10px; }
   .letter-slot.space .line { display: none; }
 
-  .hint-display {
-    color: var(--muted);
-    font-size: 0.85rem;
-    text-align: center;
-    font-style: italic;
-  }
-
-  .mistakes-info {
-    color: var(--muted);
-    font-size: 0.85rem;
-    text-align: center;
-  }
-
-  .mistakes-info span { color: var(--red); font-weight: 700; }
-
-  /* ── EYE TOGGLE ── */
-  .input-row {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-  }
-  .input-row input { flex: 1; }
-  .eye-btn {
-    flex: 0 0 auto;
-    width: 48px;
-    height: 52px;
-    border-radius: 14px;
-    border: 2px solid #ffffff22;
-    background: #ffffff0d;
-    color: var(--muted);
-    font-size: 1.4rem;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: border-color 0.2s, color 0.2s;
-  }
-  .eye-btn:active { border-color: var(--accent); color: var(--accent); }
+  .hint-display { color: var(--muted); font-size: 0.8rem; font-style: italic; }
 
   /* ── KEYBOARD ── */
   .keyboard {
@@ -247,96 +267,111 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    padding: 0 2px;
+    padding: 0 1px;
   }
-
   .kb-row {
     display: flex;
     gap: 3px;
     justify-content: center;
   }
-
   .kb-btn {
     flex: 1 1 0;
     min-width: 0;
-    max-width: 42px;
-    height: clamp(34px, 9vw, 42px);
-    border-radius: 8px;
-    border: none;
+    max-width: 40px;
+    height: clamp(30px, 8.5vw, 40px);
+    border-radius: 7px;
+    border: 1px solid #ffffff15;
     background: var(--card);
     color: var(--text);
     font-family: 'Nunito', sans-serif;
-    font-size: clamp(0.7rem, 3.2vw, 1rem);
+    font-size: clamp(0.6rem, 2.8vw, 0.9rem);
     font-weight: 700;
     cursor: pointer;
     transition: background 0.15s, transform 0.1s, opacity 0.2s;
-    border: 1px solid #ffffff15;
   }
-
   .kb-btn:hover:not(:disabled) { background: #3d2a65; }
   .kb-btn:active:not(:disabled) { transform: scale(0.92); }
-  .kb-btn:disabled { opacity: 0.25; cursor: default; }
+  .kb-btn:disabled { opacity: 0.22; cursor: default; }
   .kb-btn.correct { background: #06d6a022; border-color: var(--green); color: var(--green); }
   .kb-btn.wrong { background: #ef233c22; border-color: var(--red); color: var(--red); }
 
   /* ── RESULT ── */
   .result-box {
     background: var(--card);
-    border-radius: 24px;
-    padding: 36px 28px;
+    border-radius: 20px;
+    padding: 30px 22px;
     width: 100%;
     text-align: center;
     border: 1px solid #ffffff18;
   }
-
-  .result-box .emoji { font-size: 4rem; margin-bottom: 10px; }
-  .result-box h2 { font-family: 'Dela Gothic One', sans-serif; font-size: 2rem; margin-bottom: 8px; }
-  .result-box .answer { color: var(--yellow); font-family: 'Dela Gothic One', sans-serif; font-size: 1.5rem; margin: 12px 0; letter-spacing: 3px; }
-  .result-box p { color: var(--muted); margin-bottom: 24px; }
-  .result-box .btn-row { display: flex; gap: 12px; flex-direction: column; }
+  .result-box .emoji { font-size: 3.5rem; margin-bottom: 8px; }
+  .result-box h2 { font-family: 'Dela Gothic One', sans-serif; font-size: 1.7rem; margin-bottom: 6px; }
+  .result-box .answer { color: var(--yellow); font-family: 'Dela Gothic One', sans-serif; font-size: 1.3rem; margin: 10px 0; letter-spacing: 3px; word-break: break-all; }
+  .result-box p { color: var(--muted); margin-bottom: 18px; }
 </style>
 </head>
 <body>
 
-<h1>ВИСЕЛИЦА</h1>
-<p class="subtitle">Семейная игра в слова</p>
+<h1 id="app-title">🎯 HANGMAN</h1>
+<p class="subtitle" id="app-subtitle">Family word game</p>
 
 <!-- SCREEN 1: Word Entry -->
 <div class="screen active" id="screen-input">
+  <div style="width:100%;max-width:480px;">
+    <span class="lang-label">Language / Язык / Språk / Idioma</span>
+    <div class="lang-grid">
+      <button class="lang-btn selected" data-lang="en" onclick="selectLang('en')">
+        <span class="lang-flag">🇬🇧</span> English
+      </button>
+      <button class="lang-btn" data-lang="ru" onclick="selectLang('ru')">
+        <span class="lang-flag">🇷🇺</span> Русский
+      </button>
+      <button class="lang-btn" data-lang="sv" onclick="selectLang('sv')">
+        <span class="lang-flag">🇸🇪</span> Svenska
+      </button>
+      <button class="lang-btn" data-lang="es" onclick="selectLang('es')">
+        <span class="lang-flag">🇪🇸</span> Español
+      </button>
+    </div>
+  </div>
+
   <div class="input-box">
-    <label>Тот, кто загадывает: введи слово</label>
+    <label id="label-enter-word">Person setting: enter the word</label>
     <div class="input-row">
       <input type="password" id="word-input" maxlength="30" placeholder="••••••" autocomplete="off" spellcheck="false">
       <button type="button" class="eye-btn" id="eye-btn" onclick="toggleEye()">👁️</button>
     </div>
     <div class="hint-box">
-      <label style="margin-top:16px;">Подсказка (необязательно)</label>
-      <input type="text" id="hint-input" maxlength="60" placeholder="Например: животное, город..." autocomplete="off">
+      <label id="label-hint">Hint (optional)</label>
+      <input type="text" id="hint-input" maxlength="60" placeholder="e.g. animal, city..." autocomplete="off">
     </div>
   </div>
-  <button class="btn btn-primary" onclick="submitWord()">Передать телефон ➜</button>
+  <button class="btn btn-primary" id="btn-submit" onclick="submitWord()">Pass the phone ➜</button>
 </div>
 
 <!-- SCREEN 2: Handoff -->
 <div class="screen" id="screen-handoff">
   <div class="handoff">
     <div class="emoji">📱</div>
-    <h2>Передай телефон!</h2>
-    <p>Слово загадано!<br>Теперь пусть угадывающий(-ая)<br>нажмёт кнопку ниже.</p>
-    <button class="btn btn-primary" onclick="startGame()">Начать угадывать!</button>
+    <h2 id="handoff-title">Pass the phone!</h2>
+    <p id="handoff-body">Word is set!<br>Now let the guesser<br>press the button below.</p>
+    <button class="btn btn-primary" id="btn-start" onclick="startGame()">Start guessing!</button>
   </div>
 </div>
 
 <!-- SCREEN 3: Game -->
 <div class="screen" id="screen-game">
-  <div class="gallows-wrap">
-    <canvas id="gallows" width="220" height="200"></canvas>
+  <div class="game-top">
+    <div class="gallows-wrap">
+      <canvas id="gallows" width="130" height="150"></canvas>
+    </div>
+    <div class="game-info">
+      <div class="lang-badge" id="lang-badge">🇬🇧 English</div>
+      <div class="mistakes-info" id="mistakes-info"></div>
+      <div class="hint-display" id="hint-display"></div>
+    </div>
   </div>
-
   <div class="word-display" id="word-display"></div>
-  <div class="hint-display" id="hint-display"></div>
-  <div class="mistakes-info" id="mistakes-info"></div>
-
   <div class="keyboard" id="keyboard"></div>
 </div>
 
@@ -347,31 +382,153 @@
     <h2 id="result-title"></h2>
     <div class="answer" id="result-answer"></div>
     <p id="result-msg"></p>
-    <div class="btn-row">
-      <button class="btn btn-primary" onclick="newGame()">Новая игра</button>
-    </div>
+    <button class="btn btn-primary" id="btn-newgame" onclick="newGame()">New game</button>
   </div>
 </div>
 
 <script>
-const ROWS = [
-  ['й','ц','у','к','е','н','г','ш','щ','з','х','ъ'],
-  ['ф','ы','в','а','п','р','о','л','д','ж','э'],
-  ['я','ч','с','м','и','т','ь','б','ю'],
-  [' '] // space not shown; ё separate
-];
-
-const KEYBOARD_ROWS = [
-  ['й','ц','у','к','е','н','г','ш','щ','з','х','ъ'],
-  ['ф','ы','в','а','п','р','о','л','д','ж','э'],
-  ['я','ч','с','м','и','т','ь','б','ю','ё']
-];
+const LANGS = {
+  en: {
+    flag: '🇬🇧', name: 'English',
+    keyboard: [
+      ['q','w','e','r','t','y','u','i','o','p'],
+      ['a','s','d','f','g','h','j','k','l'],
+      ['z','x','c','v','b','n','m']
+    ],
+    valid: /^[a-z\s-]+$/i,
+    ui: {
+      title: '🎯 HANGMAN',
+      subtitle: 'Family word game',
+      labelWord: 'Person setting: enter the word',
+      labelHint: 'Hint (optional)',
+      hintPlaceholder: 'e.g. animal, city...',
+      btnSubmit: 'Pass the phone ➜',
+      handoffTitle: 'Pass the phone!',
+      handoffBody: 'Word is set!<br>Now let the guesser<br>press the button below.',
+      btnStart: 'Start guessing!',
+      mistakes: (w, m) => `Mistakes: <span>${w}</span> of ${m}`,
+      hint: h => `💡 Hint: ${h}`,
+      winTitle: 'Word guessed!',
+      loseTitle: 'Game over!',
+      winMsg: w => `Guessed with ${w} mistake${w===1?'':'s'}!`,
+      loseMsg: 'The word was shown above.',
+      btnNew: 'New game',
+    }
+  },
+  ru: {
+    flag: '🇷🇺', name: 'Русский',
+    keyboard: [
+      ['й','ц','у','к','е','н','г','ш','щ','з','х','ъ'],
+      ['ф','ы','в','а','п','р','о','л','д','ж','э'],
+      ['я','ч','с','м','и','т','ь','б','ю','ё']
+    ],
+    valid: /^[а-яё\s-]+$/i,
+    ui: {
+      title: '🎯 ВИСЕЛИЦА',
+      subtitle: 'Семейная игра в слова',
+      labelWord: 'Тот, кто загадывает: введи слово',
+      labelHint: 'Подсказка (необязательно)',
+      hintPlaceholder: 'Например: животное, город...',
+      btnSubmit: 'Передать телефон ➜',
+      handoffTitle: 'Передай телефон!',
+      handoffBody: 'Слово загадано!<br>Теперь пусть угадывающий(-ая)<br>нажмёт кнопку ниже.',
+      btnStart: 'Начать угадывать!',
+      mistakes: (w, m) => `Ошибок: <span>${w}</span> из ${m}`,
+      hint: h => `💡 Подсказка: ${h}`,
+      winTitle: 'Ура, слово угадано!',
+      loseTitle: 'Увы, проигрыш!',
+      winMsg: w => `Слово угадано за ${w} ошибки!`,
+      loseMsg: 'Загаданное слово было выше.',
+      btnNew: 'Новая игра',
+    }
+  },
+  sv: {
+    flag: '🇸🇪', name: 'Svenska',
+    keyboard: [
+      ['q','w','e','r','t','y','u','i','o','p','å'],
+      ['a','s','d','f','g','h','j','k','l','ö','ä'],
+      ['z','x','c','v','b','n','m']
+    ],
+    valid: /^[a-zåäö\s-]+$/i,
+    ui: {
+      title: '🎯 HÄNGA GUBBE',
+      subtitle: 'Familjens ordspel',
+      labelWord: 'Den som gissar: skriv ordet',
+      labelHint: 'Ledtråd (valfritt)',
+      hintPlaceholder: 't.ex. djur, stad...',
+      btnSubmit: 'Lämna telefonen ➜',
+      handoffTitle: 'Lämna telefonen!',
+      handoffBody: 'Ordet är satt!<br>Låt den som gissar<br>trycka på knappen nedan.',
+      btnStart: 'Börja gissa!',
+      mistakes: (w, m) => `Fel: <span>${w}</span> av ${m}`,
+      hint: h => `💡 Ledtråd: ${h}`,
+      winTitle: 'Rätt gissat!',
+      loseTitle: 'Tyvärr, förlorat!',
+      winMsg: w => `Gissat med ${w} fel!`,
+      loseMsg: 'Ordet visas ovan.',
+      btnNew: 'Nytt spel',
+    }
+  },
+  es: {
+    flag: '🇪🇸', name: 'Español',
+    keyboard: [
+      ['q','w','e','r','t','y','u','i','o','p'],
+      ['a','s','d','f','g','h','j','k','l','ñ'],
+      ['z','x','c','v','b','n','m'],
+      ['á','é','í','ó','ú','ü']
+    ],
+    valid: /^[a-záéíóúüñ\s-]+$/i,
+    ui: {
+      title: '🎯 EL AHORCADO',
+      subtitle: 'Juego familiar de palabras',
+      labelWord: 'Quien adivina: escribe la palabra',
+      labelHint: 'Pista (opcional)',
+      hintPlaceholder: 'p.ej. animal, ciudad...',
+      btnSubmit: 'Pasar el teléfono ➜',
+      handoffTitle: '¡Pasa el teléfono!',
+      handoffBody: '¡Palabra establecida!<br>Ahora que quien adivina<br>pulse el botón de abajo.',
+      btnStart: '¡Empezar a adivinar!',
+      mistakes: (w, m) => `Errores: <span>${w}</span> de ${m}`,
+      hint: h => `💡 Pista: ${h}`,
+      winTitle: '¡Palabra adivinada!',
+      loseTitle: '¡Fin del juego!',
+      winMsg: w => `¡Adivinado con ${w} error${w===1?'':'es'}!`,
+      loseMsg: 'La palabra se muestra arriba.',
+      btnNew: 'Nuevo juego',
+    }
+  }
+};
 
 const MAX_WRONG = 6;
+let currentLang = 'en';
 let secretWord = '';
 let hint = '';
 let guessed = new Set();
 let wrong = 0;
+
+function selectLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('selected', b.dataset.lang === lang);
+  });
+  applyUI();
+}
+
+function applyUI() {
+  const L = LANGS[currentLang];
+  const ui = L.ui;
+  document.getElementById('app-title').textContent = ui.title;
+  document.getElementById('app-subtitle').textContent = ui.subtitle;
+  document.getElementById('label-enter-word').textContent = ui.labelWord;
+  document.getElementById('label-hint').textContent = ui.labelHint;
+  document.getElementById('hint-input').placeholder = ui.hintPlaceholder;
+  document.getElementById('btn-submit').textContent = ui.btnSubmit;
+  document.getElementById('handoff-title').textContent = ui.handoffTitle;
+  document.getElementById('handoff-body').innerHTML = ui.handoffBody;
+  document.getElementById('btn-start').textContent = ui.btnStart;
+  document.getElementById('btn-newgame').textContent = ui.btnNew;
+  document.getElementById('lang-badge').textContent = `${L.flag} ${L.name}`;
+}
 
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -381,23 +538,21 @@ function showScreen(id) {
 function toggleEye() {
   const input = document.getElementById('word-input');
   const btn = document.getElementById('eye-btn');
-  if (input.type === 'password') {
-    input.type = 'text';
-    btn.textContent = '🙈';
-  } else {
-    input.type = 'password';
-    btn.textContent = '👁️';
-  }
+  input.type = input.type === 'password' ? 'text' : 'password';
+  btn.textContent = input.type === 'password' ? '👁️' : '🙈';
 }
 
 function submitWord() {
   const val = document.getElementById('word-input').value.trim().toLowerCase();
-  if (!val) { alert('Введи слово!'); return; }
-  if (!/^[а-яёa-z\s-]+$/i.test(val)) { alert('Только буквы!'); return; }
+  const L = LANGS[currentLang];
+  if (!val) { alert('Enter a word!'); return; }
+  if (!L.valid.test(val)) { alert('Letters only!'); return; }
   secretWord = val;
   hint = document.getElementById('hint-input').value.trim();
   document.getElementById('word-input').value = '';
   document.getElementById('hint-input').value = '';
+  document.getElementById('word-input').type = 'password';
+  document.getElementById('eye-btn').textContent = '👁️';
   showScreen('screen-handoff');
 }
 
@@ -432,15 +587,14 @@ function renderWordDisplay() {
     slot.appendChild(line);
     el.appendChild(slot);
   }
-
-  const hintEl = document.getElementById('hint-display');
-  hintEl.textContent = hint ? '💡 Подсказка: ' + hint : '';
+  const ui = LANGS[currentLang].ui;
+  document.getElementById('hint-display').textContent = hint ? ui.hint(hint) : '';
 }
 
 function renderKeyboard() {
   const kb = document.getElementById('keyboard');
   kb.innerHTML = '';
-  KEYBOARD_ROWS.forEach(row => {
+  LANGS[currentLang].keyboard.forEach(row => {
     const rowEl = document.createElement('div');
     rowEl.className = 'kb-row';
     row.forEach(letter => {
@@ -458,13 +612,10 @@ function renderKeyboard() {
 function guess(letter) {
   if (guessed.has(letter)) return;
   guessed.add(letter);
-
   const btn = document.querySelector(`.kb-btn[data-letter="${letter}"]`);
   if (btn) btn.disabled = true;
-
   if (secretWord.includes(letter)) {
     if (btn) btn.classList.add('correct');
-    // reveal letters
     document.querySelectorAll(`.char[data-letter="${letter}"]`).forEach(el => {
       el.textContent = letter.toUpperCase();
       el.classList.add('revealed');
@@ -481,7 +632,7 @@ function guess(letter) {
 
 function updateMistakes() {
   document.getElementById('mistakes-info').innerHTML =
-    `Ошибок: <span>${wrong}</span> из ${MAX_WRONG}`;
+    LANGS[currentLang].ui.mistakes(wrong, MAX_WRONG);
 }
 
 function checkWin() {
@@ -490,12 +641,11 @@ function checkWin() {
 }
 
 function showResult(win) {
+  const ui = LANGS[currentLang].ui;
   document.getElementById('result-emoji').textContent = win ? '🎉' : '😢';
-  document.getElementById('result-title').textContent = win ? 'Ура, слово угадано!' : 'Увы, проигрыш!';
+  document.getElementById('result-title').textContent = win ? ui.winTitle : ui.loseTitle;
   document.getElementById('result-answer').textContent = secretWord.toUpperCase();
-  document.getElementById('result-msg').textContent = win
-    ? `Слово угадано за ${wrong} ошибки!`
-    : `Загаданное слово было выше.`;
+  document.getElementById('result-msg').textContent = win ? ui.winMsg(wrong) : ui.loseMsg;
   showScreen('screen-result');
 }
 
@@ -503,61 +653,33 @@ function newGame() {
   showScreen('screen-input');
 }
 
-/* ──── GALLOWS DRAWING ──── */
 function drawGallows() {
   const canvas = document.getElementById('gallows');
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   ctx.strokeStyle = '#c084fc';
-  ctx.lineWidth = 4;
+  ctx.lineWidth = 3.5;
   ctx.lineCap = 'round';
 
-  // Base
-  ctx.beginPath(); ctx.moveTo(20, 190); ctx.lineTo(200, 190); ctx.stroke();
-  // Pole
-  ctx.beginPath(); ctx.moveTo(60, 190); ctx.lineTo(60, 20); ctx.stroke();
-  // Top beam
-  ctx.beginPath(); ctx.moveTo(60, 20); ctx.lineTo(150, 20); ctx.stroke();
-  // Rope
-  ctx.beginPath(); ctx.moveTo(150, 20); ctx.lineTo(150, 45); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(8, 142); ctx.lineTo(122, 142); ctx.stroke(); // base
+  ctx.beginPath(); ctx.moveTo(38, 142); ctx.lineTo(38, 10); ctx.stroke();  // pole
+  ctx.beginPath(); ctx.moveTo(38, 10); ctx.lineTo(95, 10); ctx.stroke();   // beam
+  ctx.beginPath(); ctx.moveTo(95, 10); ctx.lineTo(95, 28); ctx.stroke();   // rope
 
   if (wrong === 0) return;
-
   ctx.strokeStyle = '#ff6b9d';
-  ctx.lineWidth = 3.5;
+  ctx.lineWidth = 3;
+  const cx = 95, cy = 28;
 
-  const cx = 150, cy = 45;
-
-  // Head
-  if (wrong >= 1) {
-    ctx.beginPath();
-    ctx.arc(cx, cy + 20, 20, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  // Body
-  if (wrong >= 2) {
-    ctx.beginPath(); ctx.moveTo(cx, cy+40); ctx.lineTo(cx, cy+100); ctx.stroke();
-  }
-  // Left arm
-  if (wrong >= 3) {
-    ctx.beginPath(); ctx.moveTo(cx, cy+55); ctx.lineTo(cx-30, cy+80); ctx.stroke();
-  }
-  // Right arm
-  if (wrong >= 4) {
-    ctx.beginPath(); ctx.moveTo(cx, cy+55); ctx.lineTo(cx+30, cy+80); ctx.stroke();
-  }
-  // Left leg
-  if (wrong >= 5) {
-    ctx.beginPath(); ctx.moveTo(cx, cy+100); ctx.lineTo(cx-30, cy+135); ctx.stroke();
-  }
-  // Right leg
-  if (wrong >= 6) {
-    ctx.beginPath(); ctx.moveTo(cx, cy+100); ctx.lineTo(cx+30, cy+135); ctx.stroke();
-  }
+  if (wrong >= 1) { ctx.beginPath(); ctx.arc(cx, cy+14, 14, 0, Math.PI*2); ctx.stroke(); }
+  if (wrong >= 2) { ctx.beginPath(); ctx.moveTo(cx, cy+28); ctx.lineTo(cx, cy+74); ctx.stroke(); }
+  if (wrong >= 3) { ctx.beginPath(); ctx.moveTo(cx, cy+40); ctx.lineTo(cx-22, cy+58); ctx.stroke(); }
+  if (wrong >= 4) { ctx.beginPath(); ctx.moveTo(cx, cy+40); ctx.lineTo(cx+22, cy+58); ctx.stroke(); }
+  if (wrong >= 5) { ctx.beginPath(); ctx.moveTo(cx, cy+74); ctx.lineTo(cx-22, cy+100); ctx.stroke(); }
+  if (wrong >= 6) { ctx.beginPath(); ctx.moveTo(cx, cy+74); ctx.lineTo(cx+22, cy+100); ctx.stroke(); }
 }
 
-// Keyboard support
 document.addEventListener('keydown', e => {
   const letter = e.key.toLowerCase();
   const btn = document.querySelector(`.kb-btn[data-letter="${letter}"]`);
@@ -565,6 +687,8 @@ document.addEventListener('keydown', e => {
     guess(letter);
   }
 });
+
+applyUI();
 </script>
 </body>
 </html>
