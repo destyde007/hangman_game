@@ -95,6 +95,40 @@
     box-shadow: 0 0 12px #ff6b9d44;
   }
   .lang-flag { font-size: 1.3rem; }
+  /* ── DIFFICULTY PICKER ── */
+  .diff-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+  .diff-btn {
+    padding: 11px 6px;
+    border-radius: 14px;
+    border: 2px solid #ffffff22;
+    background: #ffffff08;
+    color: var(--muted);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .diff-btn:hover { border-color: var(--accent2); color: var(--text); background: #ffffff12; }
+  .diff-btn.selected {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, #ff6b9d22, #c084fc22);
+    color: var(--text);
+    box-shadow: 0 0 12px #ff6b9d44;
+  }
+  .diff-btn .diff-emoji { font-size: 1.4rem; }
+  .diff-btn .diff-attempts { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+  .diff-btn.selected .diff-attempts { color: var(--accent2); }
+
 
   /* ── INPUT BOX ── */
   .input-box {
@@ -335,6 +369,27 @@
     </div>
   </div>
 
+  <div style="width:100%;max-width:480px;margin-top:0;">
+    <span class="lang-label" id="label-difficulty">Difficulty / Сложность</span>
+    <div class="diff-grid">
+      <button class="diff-btn selected" data-diff="easy" onclick="selectDifficulty('easy')">
+        <span class="diff-emoji">🟢</span>
+        <span id="diff-label-easy">Easy</span>
+        <span class="diff-attempts">14 attempts</span>
+      </button>
+      <button class="diff-btn" data-diff="medium" onclick="selectDifficulty('medium')">
+        <span class="diff-emoji">🟡</span>
+        <span id="diff-label-medium">Medium</span>
+        <span class="diff-attempts">10 attempts</span>
+      </button>
+      <button class="diff-btn" data-diff="hard" onclick="selectDifficulty('hard')">
+        <span class="diff-emoji">🔴</span>
+        <span id="diff-label-hard">Hard</span>
+        <span class="diff-attempts">6 attempts</span>
+      </button>
+    </div>
+  </div>
+
   <div class="input-box">
     <label id="label-enter-word">Person setting: enter the word</label>
     <div class="input-row">
@@ -499,12 +554,23 @@ const LANGS = {
   }
 };
 
-const MAX_WRONG = 6;
+const DIFFICULTY = { easy: 14, medium: 10, hard: 6 };
+let currentDifficulty = 'easy';
+let maxWrong = 14;
 let currentLang = 'en';
 let secretWord = '';
 let hint = '';
 let guessed = new Set();
 let wrong = 0;
+
+
+function selectDifficulty(diff) {
+  currentDifficulty = diff;
+  maxWrong = DIFFICULTY[diff];
+  document.querySelectorAll('.diff-btn').forEach(b => {
+    b.classList.toggle('selected', b.dataset.diff === diff);
+  });
+}
 
 function selectLang(lang) {
   currentLang = lang;
@@ -528,7 +594,20 @@ function applyUI() {
   document.getElementById('btn-start').textContent = ui.btnStart;
   document.getElementById('btn-newgame').textContent = ui.btnNew;
   document.getElementById('lang-badge').textContent = `${L.flag} ${L.name}`;
+  // Update difficulty labels
+  const diffLabels = {
+    en: { easy: 'Easy', medium: 'Medium', hard: 'Hard', label: 'Difficulty' },
+    ru: { easy: 'Легко', medium: 'Средне', hard: 'Сложно', label: 'Сложность' },
+    sv: { easy: 'Lätt', medium: 'Medel', hard: 'Svår', label: 'Svårighetsgrad' },
+    es: { easy: 'Fácil', medium: 'Medio', hard: 'Difícil', label: 'Dificultad' }
+  };
+  const dl = diffLabels[currentLang];
+  document.getElementById('label-difficulty').textContent = dl.label;
+  document.getElementById('diff-label-easy').textContent = dl.easy;
+  document.getElementById('diff-label-medium').textContent = dl.medium;
+  document.getElementById('diff-label-hard').textContent = dl.hard;
 }
+
 
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -626,13 +705,13 @@ function guess(letter) {
     wrong++;
     drawGallows();
     updateMistakes();
-    if (wrong >= MAX_WRONG) showResult(false);
+    if (wrong >= maxWrong) showResult(false);
   }
 }
 
 function updateMistakes() {
   document.getElementById('mistakes-info').innerHTML =
-    LANGS[currentLang].ui.mistakes(wrong, MAX_WRONG);
+    LANGS[currentLang].ui.mistakes(wrong, maxWrong);
 }
 
 function checkWin() {
@@ -668,16 +747,38 @@ function drawGallows() {
   ctx.beginPath(); ctx.moveTo(95, 10); ctx.lineTo(95, 28); ctx.stroke();   // rope
 
   if (wrong === 0) return;
+
+  // 14 body parts mapped proportionally to maxWrong attempts
+  // parts[i] is drawn when wrong/(maxWrong/14) > i
+  // i.e. part i shows when wrong >= ceil((i+1) * maxWrong / 14)
+  const parts = [
+    cx => { ctx.beginPath(); ctx.arc(cx, 42, 14, 0, Math.PI*2); ctx.stroke(); },          // 0 head
+    cx => { ctx.beginPath(); ctx.moveTo(cx,56); ctx.lineTo(cx,68); ctx.stroke(); },        // 1 neck
+    cx => { ctx.beginPath(); ctx.moveTo(cx-18,65); ctx.lineTo(cx+18,65); ctx.stroke(); },  // 2 shoulders
+    cx => { ctx.beginPath(); ctx.moveTo(cx,68); ctx.lineTo(cx,88); ctx.stroke(); },        // 3 upper body
+    cx => { ctx.beginPath(); ctx.moveTo(cx,88); ctx.lineTo(cx,108); ctx.stroke(); },       // 4 lower body
+    cx => { ctx.beginPath(); ctx.moveTo(cx-18,65); ctx.lineTo(cx-26,82); ctx.stroke(); },  // 5 left upper arm
+    cx => { ctx.beginPath(); ctx.moveTo(cx+18,65); ctx.lineTo(cx+26,82); ctx.stroke(); },  // 6 right upper arm
+    cx => { ctx.beginPath(); ctx.moveTo(cx-26,82); ctx.lineTo(cx-30,100); ctx.stroke(); }, // 7 left forearm
+    cx => { ctx.beginPath(); ctx.moveTo(cx+26,82); ctx.lineTo(cx+30,100); ctx.stroke(); }, // 8 right forearm
+    cx => { ctx.beginPath(); ctx.moveTo(cx-18,65); ctx.lineTo(cx-22,100); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx-22,100); ctx.lineTo(cx-30,100); ctx.stroke(); }, // 9 left hand
+    cx => { ctx.beginPath(); ctx.moveTo(cx+18,65); ctx.lineTo(cx+22,100); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx+22,100); ctx.lineTo(cx+30,100); ctx.stroke(); }, // 10 right hand
+    cx => { ctx.beginPath(); ctx.moveTo(cx,108); ctx.lineTo(cx-18,124); ctx.stroke(); },   // 11 left upper leg
+    cx => { ctx.beginPath(); ctx.moveTo(cx,108); ctx.lineTo(cx+18,124); ctx.stroke(); },   // 12 right upper leg
+    cx => { ctx.beginPath(); ctx.moveTo(cx-18,124); ctx.lineTo(cx-22,140); ctx.stroke(); ctx.beginPath(); ctx.moveTo(cx+18,124); ctx.lineTo(cx+22,140); ctx.stroke(); }, // 13 both lower legs
+  ];
+
   ctx.strokeStyle = '#ff6b9d';
   ctx.lineWidth = 3;
-  const cx = 95, cy = 28;
+  const cx = 95;
 
-  if (wrong >= 1) { ctx.beginPath(); ctx.arc(cx, cy+14, 14, 0, Math.PI*2); ctx.stroke(); }
-  if (wrong >= 2) { ctx.beginPath(); ctx.moveTo(cx, cy+28); ctx.lineTo(cx, cy+74); ctx.stroke(); }
-  if (wrong >= 3) { ctx.beginPath(); ctx.moveTo(cx, cy+40); ctx.lineTo(cx-22, cy+58); ctx.stroke(); }
-  if (wrong >= 4) { ctx.beginPath(); ctx.moveTo(cx, cy+40); ctx.lineTo(cx+22, cy+58); ctx.stroke(); }
-  if (wrong >= 5) { ctx.beginPath(); ctx.moveTo(cx, cy+74); ctx.lineTo(cx-22, cy+100); ctx.stroke(); }
-  if (wrong >= 6) { ctx.beginPath(); ctx.moveTo(cx, cy+74); ctx.lineTo(cx+22, cy+100); ctx.stroke(); }
+  const numParts = parts.length; // 14
+  for (let i = 0; i < numParts; i++) {
+    const threshold = Math.ceil((i + 1) * maxWrong / numParts);
+    if (wrong >= threshold) {
+      parts[i](cx);
+    }
+  }
 }
 
 document.addEventListener('keydown', e => {
